@@ -1,14 +1,27 @@
+/**
+ * Local Authentication & User Store
+ * ---------------------------------
+ * Manages local user accounts in `.local-uploads/users-index.json`,
+ * password hashing (`scrypt`), signed session tokens (HMAC-SHA256),
+ * and two-step password reset codes for non-admin accounts.
+ */
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
+
 const SESSION_COOKIE_NAME = "cra_dms_session";
 const USERS_FILE = path.join(process.cwd(), ".local-uploads", "users-index.json");
+
+// Temporary in-memory map storing 6-digit password reset codes (valid for 15 minutes)
 const resetCodes = /* @__PURE__ */ new Map();
+
+// Hash a plain password with a random 16-byte salt using Node scrypt
 function hashPassword(password) {
   const salt = crypto.randomBytes(16).toString("hex");
   const derived = crypto.scryptSync(password, salt, 32).toString("hex");
   return `${salt}:${derived}`;
 }
+// Compare a typed password against a stored "salt:hash" string safely
 function verifyPassword(password, storedHash) {
   if (!storedHash.includes(":")) {
     return storedHash === password;
@@ -19,6 +32,7 @@ function verifyPassword(password, storedHash) {
   const expected = Buffer.from(expectedHex, "hex");
   return derived.length === expected.length && crypto.timingSafeEqual(derived, expected);
 }
+// Build default starter accounts (Admin, Ooredoo, Reviewer, Ashghal) on first run
 function buildSeedUsers() {
   const now = (/* @__PURE__ */ new Date()).toISOString();
   return [
@@ -112,6 +126,7 @@ function getLocalSecret() {
 function signPayload(payloadB64) {
   return crypto.createHmac("sha256", getLocalSecret()).update(payloadB64).digest("base64url");
 }
+// Create a signed session token valid for 7 days
 function createLocalToken(user, ttlSeconds = 7 * 24 * 3600) {
   const payload = {
     sub: user.id,
@@ -121,6 +136,7 @@ function createLocalToken(user, ttlSeconds = 7 * 24 * 3600) {
   const sig = signPayload(payloadB64);
   return `${payloadB64}.${sig}`;
 }
+// Verify a session token's signature and expiration, then return the user
 async function verifyLocalToken(token) {
   if (!token || !token.includes(".")) return null;
   const [payloadB64, sig] = token.split(".", 2);
@@ -143,6 +159,7 @@ async function verifyLocalToken(token) {
     return null;
   }
 }
+// Look up a user by username or email and check their password
 async function findLocalUser(identifier, password) {
   const normalized = identifier.trim().toLowerCase();
   const users = await loadUsers();
@@ -152,6 +169,7 @@ async function findLocalUser(identifier, password) {
   if (!record || !verifyPassword(password, record.passwordHash)) return null;
   return { ...record.user, lastLoginAt: (/* @__PURE__ */ new Date()).toISOString() };
 }
+// Register a new portal user account (checking for duplicate username/email)
 async function registerLocalUser(input) {
   const username = input.username.trim().toLowerCase();
   const email = input.email.trim().toLowerCase();
@@ -184,6 +202,7 @@ async function registerLocalUser(input) {
   await saveUsers(users);
   return newUser;
 }
+// Generate a 6-digit password reset code (blocked for cra_admin accounts)
 async function requestUserPasswordReset(identifier) {
   const normalized = identifier.trim().toLowerCase();
   const users = await loadUsers();
@@ -213,6 +232,7 @@ async function requestUserPasswordReset(identifier) {
     resetCode: code
   };
 }
+// Validate the reset code and update the user's password hash
 async function resetUserPassword(input) {
   const normalized = input.identifier.trim().toLowerCase();
   const users = await loadUsers();

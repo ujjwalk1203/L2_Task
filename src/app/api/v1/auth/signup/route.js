@@ -1,3 +1,9 @@
+/**
+ * Signup API (`POST /api/v1/auth/signup`)
+ * ---------------------------------------
+ * Validates registration fields with Zod, creates a new portal user account,
+ * signs a session token, and sets the HttpOnly session cookie.
+ */
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import {

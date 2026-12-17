@@ -41,14 +41,19 @@ function DepartmentsPage() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [formError, setFormError] = useState(null);
   const [assignError, setAssignError] = useState(null);
+  // Load all departments (with live employee counts) from the backend
   const { data: departments = [], isLoading } = useQuery({
     queryKey: ["departments"],
     queryFn: async () => (await apiClient.get(API_ENDPOINTS.DEPARTMENTS)).data
   });
+
+  // Load all employees so we can pick them inside the "Assign Employees" modal
   const { data: employees = [] } = useQuery({
     queryKey: ["employees"],
     queryFn: async () => (await apiClient.get(API_ENDPOINTS.EMPLOYEES)).data
   });
+
+  // Create a new department or update an existing one, then refresh both lists
   const saveDepartment = useMutation({
     mutationFn: async () => {
       if (editingDept) {
@@ -73,6 +78,7 @@ function DepartmentsPage() {
       );
     }
   });
+  // Delete a department and refresh department + employee caches
   const deleteDept = useMutation({
     mutationFn: (id) => apiClient.delete(`${API_ENDPOINTS.DEPARTMENTS}/${encodeURIComponent(id)}`),
     onSuccess: () => {
@@ -80,6 +86,7 @@ function DepartmentsPage() {
       queryClient.invalidateQueries({ queryKey: ["employees"] });
     }
   });
+  // Assign selected employees to a department and refresh headcounts
   const assignEmployees = useMutation({
     mutationFn: async ({
       departmentId,
@@ -100,6 +107,7 @@ function DepartmentsPage() {
       );
     }
   });
+  // Filter departments in real time using the search box
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return departments;
@@ -107,10 +115,13 @@ function DepartmentsPage() {
       (d) => d.name.toLowerCase().includes(q) || d.code.toLowerCase().includes(q) || (d.headName || "").toLowerCase().includes(q) || (d.description || "").toLowerCase().includes(q)
     );
   }, [departments, search]);
+  // Sum up total employees assigned across all departments
   const totalAssigned = useMemo(
     () => departments.reduce((sum, d) => sum + d.employeeCount, 0),
     [departments]
   );
+
+  // Find the department with the highest number of employees
   const largestDept = useMemo(() => {
     if (departments.length === 0) return null;
     return [...departments].sort((a, b) => b.employeeCount - a.employeeCount)[0];

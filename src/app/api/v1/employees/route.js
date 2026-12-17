@@ -1,3 +1,9 @@
+/**
+ * Employees Collection API (`/api/v1/employees`)
+ * ----------------------------------------------
+ * - GET: Lists all employee records.
+ * - POST: Validates input with Zod and creates a new employee record.
+ */
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getAuthenticatedLocalUser } from "@/lib/local-auth";

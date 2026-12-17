@@ -1,3 +1,8 @@
+/**
+ * Reset Password API (`POST /api/v1/auth/reset-password`)
+ * -------------------------------------------------------
+ * Step 2 of password recovery: checks the 6-digit code and saves the new password.
+ */
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { resetUserPassword } from "@/lib/local-auth";

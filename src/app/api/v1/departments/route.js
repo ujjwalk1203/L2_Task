@@ -1,3 +1,9 @@
+/**
+ * Departments Collection API (`/api/v1/departments`)
+ * --------------------------------------------------
+ * - GET: Returns all departments with live employee counts and member previews.
+ * - POST: Validates input with Zod and creates a new department.
+ */
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getAuthenticatedLocalUser } from "@/lib/local-auth";

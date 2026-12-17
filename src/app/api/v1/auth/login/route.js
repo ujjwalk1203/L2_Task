@@ -1,3 +1,9 @@
+/**
+ * Login API (`POST /api/v1/auth/login`)
+ * -------------------------------------
+ * Checks the user's username/email and password.
+ * If valid, returns the user profile + access token and sets an HttpOnly session cookie.
+ */
 import { NextResponse } from "next/server";
 import {
   attachSessionCookie,

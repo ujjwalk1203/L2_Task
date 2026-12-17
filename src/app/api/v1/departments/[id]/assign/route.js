@@ -1,3 +1,8 @@
+/**
+ * Department Employee Assignment API (`/api/v1/departments/[id]/assign`)
+ * ----------------------------------------------------------------------
+ * - POST: Takes an array of `employeeIds` and assigns all of them to this department.
+ */
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getAuthenticatedLocalUser } from "@/lib/local-auth";

@@ -1,3 +1,8 @@
+/**
+ * Current User API (`GET /api/v1/me`)
+ * -----------------------------------
+ * Returns the currently signed-in user's profile, or 401 if not logged in.
+ */
 import { NextResponse } from "next/server";
 import { getAuthenticatedLocalUser } from "@/lib/local-auth";
 async function GET(req) {

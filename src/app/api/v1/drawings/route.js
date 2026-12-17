@@ -1,3 +1,10 @@
+/**
+ * Drawings Collection API (`/api/v1/drawings`)
+ * --------------------------------------------
+ * - GET: Lists all uploaded CAD/GIS drawings and their extracted layers.
+ * - POST: Accepts a `.dwg`, `.aprx`, or `.dxf` file upload (up to 100 MB),
+ *         parses its metadata/layers, and saves it on disk.
+ */
 import { NextResponse } from "next/server";
 import { getAuthenticatedLocalUser } from "@/lib/local-auth";
 import {

@@ -1,3 +1,11 @@
+/**
+ * CAD & GIS Drawing Parser / Storage
+ * ----------------------------------
+ * Handles `.dwg`, `.aprx`, and `.dxf` file uploads in `.local-uploads/drawings/`.
+ * - Reads AutoCAD DWG binary header versions (AC1032, AC1027, etc.).
+ * - Decompresses ArcGIS Pro `.aprx` ZIP archives to extract CIMMap and CIMFeatureLayer info.
+ * - Saves metadata and layer visibility toggles in `.local-uploads/drawings-index.json`.
+ */
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -21,6 +29,7 @@ const PALETTE = [
 ];
 const UPLOAD_ROOT = path.join(process.cwd(), ".local-uploads", "drawings");
 const INDEX_FILE = path.join(process.cwd(), ".local-uploads", "drawings-index.json");
+// Only allow AutoCAD (.dwg, .dxf) and ArcGIS Pro (.aprx) files
 function getAllowedExtension(fileName) {
   const ext = path.extname(fileName || "").toLowerCase();
   if (ext === ".dwg" || ext === ".aprx" || ext === ".dxf") {
@@ -28,6 +37,7 @@ function getAllowedExtension(fileName) {
   }
   return null;
 }
+// Read the list of files inside an .aprx ZIP archive without external libraries
 function readZipCentralDirectory(buf) {
   if (buf.length < 22 || buf[0] !== 80 || buf[1] !== 75) {
     return [];
@@ -61,6 +71,7 @@ function readZipCentralDirectory(buf) {
   }
   return entries;
 }
+// Decompress and read a single JSON/XML entry from the .aprx ZIP archive
 function readZipEntryText(buf, entry) {
   try {
     const off = entry.localOffset;
@@ -80,6 +91,7 @@ function readZipEntryText(buf, entry) {
     return null;
   }
 }
+// Convert ArcGIS CIM [R, G, B] color values into a standard #RRGGBB hex string
 function cimColorToHex(values, fallback) {
   if (!Array.isArray(values) || values.length < 3) return fallback;
   const [r, g, b] = values.map(
@@ -87,6 +99,7 @@ function cimColorToHex(values, fallback) {
   );
   return `#${r.toString(16).padStart(2, "0")}${g.toString(16).padStart(2, "0")}${b.toString(16).padStart(2, "0")}`;
 }
+// Guess whether a CIM layer contains Points, Polylines, or Polygons
 function inferGeometryTypeFromCim(obj) {
   const symbol = obj.renderer?.symbol;
   const inner = symbol?.symbol;

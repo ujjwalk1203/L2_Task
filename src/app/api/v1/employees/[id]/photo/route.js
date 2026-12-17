@@ -1,3 +1,9 @@
+/**
+ * Employee Photo API (`/api/v1/employees/[id]/photo`)
+ * ---------------------------------------------------
+ * - GET: Serves the employee's profile image file.
+ * - POST: Uploads and saves a new profile photo (.png, .jpg, .jpeg, .webp, max 5 MB).
+ */
 import { NextResponse } from "next/server";
 import { getAuthenticatedLocalUser } from "@/lib/local-auth";
 import {

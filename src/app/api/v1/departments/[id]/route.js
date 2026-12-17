@@ -1,3 +1,10 @@
+/**
+ * Single Department API (`/api/v1/departments/[id]`)
+ * --------------------------------------------------
+ * - GET: Fetch one department and its assigned employees.
+ * - PATCH: Edit department details (name, code, head, location, description).
+ * - DELETE: Remove the department and mark its employees as "Unassigned".
+ */
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getAuthenticatedLocalUser } from "@/lib/local-auth";

@@ -1,3 +1,8 @@
+/**
+ * Forgot Password API (`POST /api/v1/auth/forgot-password`)
+ * ---------------------------------------------------------
+ * Step 1 of password recovery: generates a 6-digit reset code for non-admin users.
+ */
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requestUserPasswordReset } from "@/lib/local-auth";

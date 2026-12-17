@@ -1,3 +1,10 @@
+/**
+ * Single Drawing API (`/api/v1/drawings/[id]`)
+ * --------------------------------------------
+ * - GET: Downloads the original uploaded drawing file.
+ * - PATCH: Toggles visibility of the drawing or one of its sub-layers.
+ * - DELETE: Deletes the drawing file and metadata.
+ */
 import { NextResponse } from "next/server";
 import { getAuthenticatedLocalUser } from "@/lib/local-auth";
 import {

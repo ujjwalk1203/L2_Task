@@ -1,3 +1,9 @@
+/**
+ * Refresh Session API (`POST /api/v1/auth/refresh`)
+ * ------------------------------------------------
+ * Reads the current session cookie, issues a fresh access token,
+ * and extends the session cookie lifetime.
+ */
 import { NextResponse } from "next/server";
 import {
   attachSessionCookie,

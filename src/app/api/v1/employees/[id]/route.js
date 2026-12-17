@@ -1,3 +1,10 @@
+/**
+ * Single Employee API (`/api/v1/employees/[id]`)
+ * ----------------------------------------------
+ * - GET: Fetch one employee record by ID.
+ * - PATCH: Update employee details (name, email, phone, department, job title, status, etc.).
+ * - DELETE: Delete the employee record and any stored profile photo.
+ */
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getAuthenticatedLocalUser } from "@/lib/local-auth";
