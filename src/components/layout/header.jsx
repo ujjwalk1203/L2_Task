@@ -1,4 +1,14 @@
-"use client";
+/**
+ * Header Component
+ * ----------------
+ * Sticky top bar (56px high) displayed across all dashboard pages.
+ * Includes:
+ * - Hamburger button to collapse/expand the sidebar (or open the mobile drawer)
+ * - DMS logo and "Duct Management System" title
+ * - "System Online" status badge
+ * - English / Arabic language switcher
+ * - User profile dropdown menu
+ */
 import { Menu } from "lucide-react";
 import { useLanguage } from "@/providers/language-provider";
 import { useAuthStore } from "@/stores/auth-store";

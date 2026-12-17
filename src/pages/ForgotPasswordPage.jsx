@@ -1,6 +1,12 @@
-"use client";
+/**
+ * ForgotPasswordPage Component
+ * ----------------------------
+ * Two-step password recovery screen (`/forgot-password`):
+ * 1. User enters username/email to generate a 6-digit reset code.
+ * 2. User enters the code and sets a new password.
+ */
 import { useState } from "react";
-import Link from "next/link";
+import { Link } from "react-router-dom";
 import {
   AlertCircle,
   CheckCircle2,
@@ -25,14 +31,20 @@ import {
 } from "@/components/ui/card";
 function ForgotPasswordPage() {
   const { t } = useLanguage();
+  // Tracks which step of password recovery is shown: "request" -> "reset" -> "done"
   const [step, setStep] = useState("request");
+  // Username or email entered by the user
   const [identifier, setIdentifier] = useState("");
+  // 6-digit verification code entered in step 2
   const [code, setCode] = useState("");
+  // Displays the generated code in local dev mode so it can be tested without SMTP
   const [devCodeHint, setDevCodeHint] = useState(null);
+  // New password and confirmation fields
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  // Step 1: Request a 6-digit reset code from the backend
   const handleRequestCode = async (e) => {
     e.preventDefault();
     setError(null);
@@ -53,6 +65,7 @@ function ForgotPasswordPage() {
       setLoading(false);
     }
   };
+  // Step 2: Verify the 6-digit code and save the new password
   const handleResetPassword = async (e) => {
     e.preventDefault();
     setError(null);
@@ -202,14 +215,14 @@ function ForgotPasswordPage() {
     "\u062A\u0645 \u062A\u062D\u062F\u064A\u062B \u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 \u0628\u0646\u062C\u0627\u062D."
   )}
             </p>
-            <Link href={ROUTES.LOGIN} className="block">
+            <Link to={ROUTES.LOGIN} className="block">
               <Button className="w-full">{t("Back to Sign in", "\u0627\u0644\u0639\u0648\u062F\u0629 \u0644\u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644")}</Button>
             </Link>
           </div>}
       </CardContent>
 
       <CardFooter className="justify-center border-t border-line bg-input-bg/60 py-3 text-xs text-muted">
-        <Link href={ROUTES.LOGIN} className="font-semibold text-brand hover:underline">
+        <Link to={ROUTES.LOGIN} className="font-semibold text-brand hover:underline">
           {t("Back to Sign in", "\u0627\u0644\u0639\u0648\u062F\u0629 \u0644\u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644")}
         </Link>
       </CardFooter>

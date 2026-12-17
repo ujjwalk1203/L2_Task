@@ -1,7 +1,12 @@
-"use client";
+/**
+ * SignupPage Component
+ * --------------------
+ * Account registration screen (`/signup`).
+ * Validates fields, creates the user account via `POST /api/v1/auth/signup`,
+ * and redirects straight into the dashboard.
+ */
 import { useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { Link, useNavigate } from "react-router-dom";
 import {
   AlertCircle,
   Building2,
@@ -29,18 +34,23 @@ import {
   CardTitle
 } from "@/components/ui/card";
 function SignupPage() {
-  const router = useRouter();
+  const navigate = useNavigate();
   const { t } = useLanguage();
   const { checkSession } = useAuthStore();
+  // Controlled form inputs for creating a new user account
   const [fullName, setFullName] = useState("");
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [organizationName, setOrganizationName] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  // Toggle password visibility
   const [showPassword, setShowPassword] = useState(false);
+  // True while the signup API call is in progress
   const [loading, setLoading] = useState(false);
+  // Error message shown if passwords mismatch or server rejects signup
   const [error, setError] = useState(null);
+  // Validate passwords match, create the account, and log the user in immediately
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError(null);
@@ -57,7 +67,7 @@ function SignupPage() {
       );
       setInMemoryToken(data.accessToken);
       await checkSession();
-      router.replace(ROUTES.DASHBOARD);
+      navigate(ROUTES.DASHBOARD, { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : t("Signup failed.", "\u062A\u0639\u0630\u0631 \u0625\u0646\u0634\u0627\u0621 \u0627\u0644\u062D\u0633\u0627\u0628."));
     } finally {
@@ -213,7 +223,7 @@ function SignupPage() {
 
       <CardFooter className="justify-center border-t border-line bg-input-bg/60 py-3 text-xs text-muted">
         {t("Already have an account?", "\u0644\u062F\u064A\u0643 \u062D\u0633\u0627\u0628 \u0628\u0627\u0644\u0641\u0639\u0644\u061F")}{" "}
-        <Link href={ROUTES.LOGIN} className="ms-1 font-semibold text-brand hover:underline">
+        <Link to={ROUTES.LOGIN} className="ms-1 font-semibold text-brand hover:underline">
           {t("Sign in", "\u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644")}
         </Link>
       </CardFooter>

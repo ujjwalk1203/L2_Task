@@ -1,3 +1,9 @@
+/**
+ * Input Component
+ * ---------------
+ * Standard styled form input box (text, email, password, date, search).
+ * Automatically handles focus outlines, placeholder styling, and disabled states.
+ */
 import * as React from "react";
 import { cn } from "@/lib/utils";
 const Input = React.forwardRef(

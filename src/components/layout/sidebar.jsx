@@ -1,6 +1,12 @@
-"use client";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+/**
+ * Sidebar Component
+ * -----------------
+ * Left-side navigation menu for switching between pages
+ * (Drawing Upload, Employees, Departments).
+ * - On desktop: can collapse to icon-only mode (`collapsed = true`).
+ * - On mobile: opens as a slide-over drawer (`mobileOpen = true`).
+ */
+import { Link, useLocation } from "react-router-dom";
 import { Building2, FolderKanban, Users } from "lucide-react";
 import { useLanguage } from "@/providers/language-provider";
 import { ROUTES } from "@/lib/constants";
@@ -30,7 +36,7 @@ function Sidebar({
   mobileOpen = false,
   onCloseMobile
 }) {
-  const pathname = usePathname();
+  const { pathname } = useLocation();
   const { language } = useLanguage();
   const navContent = (isMobile) => <nav className="flex flex-col gap-1">
       {NAV_ITEMS.map((item) => {
@@ -39,7 +45,7 @@ function Sidebar({
     const active = item.href === ROUTES.DASHBOARD ? pathname === item.href || Boolean(pathname?.startsWith(ROUTES.DRAWINGS)) : Boolean(pathname?.startsWith(item.href));
     return <Link
       key={item.href}
-      href={item.href}
+      to={item.href}
       onClick={() => isMobile && onCloseMobile?.()}
       aria-current={active ? "page" : void 0}
       title={!isMobile && collapsed ? label : void 0}

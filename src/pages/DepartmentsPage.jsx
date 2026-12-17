@@ -1,4 +1,11 @@
-"use client";
+/**
+ * DepartmentsPage Component
+ * -------------------------
+ * Module 2 — Department Management (`/dashboard/departments`).
+ * - Shows summary KPIs (Total Departments, Assigned Employees, Largest Department).
+ * - Displays department cards with live employee count badges and member avatars.
+ * - Supports Create, Edit, Delete, and Assign Employees modal workflows.
+ */
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {

@@ -1,4 +1,10 @@
-"use client";
+/**
+ * DrawingUploadZone Component
+ * ---------------------------
+ * Drag-and-drop and click-to-browse file uploader.
+ * Accepts CAD/GIS (.dwg, .aprx, .dxf), PDF, Word (.doc/.docx), Excel (.xls/.xlsx),
+ * images, and other non-executable files, sending each file to `POST /api/v1/drawings`.
+ */
 import { useRef, useState } from "react";
 import {
   AlertCircle,
@@ -12,17 +18,25 @@ import { apiClient } from "@/lib/api-client";
 import { API_ENDPOINTS } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-const ACCEPTED_EXTS = [".dwg", ".aprx", ".dxf"];
+// Executable file extensions blocked for security reasons
+const BLOCKED_EXTS = [".exe", ".bat", ".cmd", ".ps1", ".msi", ".sh", ".vbs", ".com", ".scr"];
 function DrawingUploadZone({
   onUploaded,
   compact = false,
   className
 }) {
+  // Reference to the hidden <input type="file"> so clicking the drop box opens the file picker
   const inputRef = useRef(null);
+  // True while the user is dragging a file over the drop zone
   const [dragging, setDragging] = useState(false);
+  // True while files are being uploaded to the server
   const [uploading, setUploading] = useState(false);
+  // Stores any validation or server error message to show below the box
   const [error, setError] = useState(null);
+  // Stores a green confirmation message after upload succeeds
   const [successMsg, setSuccessMsg] = useState(null);
+
+  // Validates each selected file and uploads it one by one to POST /api/v1/drawings
   const uploadFiles = async (files) => {
     const list = Array.from(files);
     if (list.length === 0) return;
@@ -32,13 +46,15 @@ function DrawingUploadZone({
     try {
       let uploadedCount = 0;
       for (const file of list) {
+        // Block dangerous executable files before sending to the server
         const lower = file.name.toLowerCase();
-        const isValid = ACCEPTED_EXTS.some((ext) => lower.endsWith(ext));
-        if (!isValid) {
+        const isBlocked = BLOCKED_EXTS.some((ext) => lower.endsWith(ext));
+        if (isBlocked) {
           throw new Error(
-            `"${file.name}" is not supported. Please select .dwg, .aprx, or .dxf files.`
+            `"${file.name}" is an executable file and cannot be uploaded for security reasons.`
           );
         }
+        // Build multipart FormData payload and upload the file
         const formData = new FormData();
         formData.append("file", file);
         const res = await apiClient.post(
@@ -46,6 +62,7 @@ function DrawingUploadZone({
           formData
         );
         uploadedCount += 1;
+        // Notify parent page so the uploaded file list refreshes immediately
         onUploaded?.(res.data);
       }
       setSuccessMsg(
@@ -56,6 +73,7 @@ function DrawingUploadZone({
         err instanceof Error ? err.message : "Failed to upload drawing file."
       );
     } finally {
+      // Reset spinner and clear file input so the same file can be re-selected if needed
       setUploading(false);
       if (inputRef.current) inputRef.current.value = "";
     }
@@ -93,7 +111,6 @@ function DrawingUploadZone({
     ref={inputRef}
     type="file"
     multiple
-    accept=".dwg,.aprx,.dxf"
     className="hidden"
     onChange={(e) => {
       if (e.target.files?.length) {
@@ -107,23 +124,32 @@ function DrawingUploadZone({
           </div>}
 
         <p className="mt-3 text-sm font-medium text-ink">
-          {uploading ? "Uploading drawing file..." : "Drop .dwg, .aprx, or .dxf files here, or click to browse"}
+          {uploading ? "Uploading file..." : "Drop any CAD, ArcGIS Pro, PDF, Word, Excel, or project file here"}
         </p>
         <p className="mt-1 text-xs text-muted">
-          Supports AutoCAD (.dwg, .dxf) and ArcGIS Pro (.aprx) files
+          Supports .dwg, .aprx, .dxf, .pdf, .doc/.docx, .xls/.xlsx, .csv, images &amp; more
         </p>
 
         <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
           <span className="inline-flex items-center gap-1 rounded border border-sky-200 bg-sky-50 px-2 py-0.5 text-xs font-medium text-sky-700">
             <FileCode2 className="h-3 w-3" />
-            .dwg
+            .dwg / .dxf
           </span>
-          <span className="inline-flex items-center gap-1 rounded border border-violet-200 bg-violet-50 px-2 py-0.5 text-xs font-medium text-violet-700">
+          <span className="inline-flex items-center gap-1 rounded border border-purple-200 bg-purple-50 px-2 py-0.5 text-xs font-medium text-purple-700">
             <FileArchive className="h-3 w-3" />
             .aprx
           </span>
-          <span className="inline-flex items-center gap-1 rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-700">
-            .dxf
+          <span className="inline-flex items-center gap-1 rounded border border-rose-200 bg-rose-50 px-2 py-0.5 text-xs font-medium text-rose-700">
+            .pdf
+          </span>
+          <span className="inline-flex items-center gap-1 rounded border border-blue-200 bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700">
+            .doc / .docx
+          </span>
+          <span className="inline-flex items-center gap-1 rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">
+            .xls / .xlsx
+          </span>
+          <span className="inline-flex items-center gap-1 rounded border border-line bg-surface px-2 py-0.5 text-xs font-medium text-ink-2">
+            Any File
           </span>
         </div>
 

@@ -8,7 +8,7 @@
  * - Supports both JSON payloads and file uploads (`FormData`).
  * - Times out after 15 seconds and converts server errors into readable messages.
  */
-const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "/api").replace(/\/$/, "");
+const API_BASE = (import.meta.env?.VITE_API_URL || "/api").replace(/\/$/, "");
 
 // Access token kept only in RAM (never in localStorage) for security
 let inMemoryToken = "";

@@ -1,14 +1,20 @@
-"use client";
+/**
+ * DashboardLayout Component
+ * -------------------------
+ * Protected shell for signed-in users.
+ * - Shows a loading screen while verifying the user's session.
+ * - Renders the sticky Header, collapsible/mobile Sidebar, and active page (`<Outlet />`).
+ * - Switches between LTR (English) and RTL (Arabic) automatically.
+ */
 import { useState } from "react";
+import { Outlet } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { useLanguage } from "@/providers/language-provider";
 import { useRequireAuth } from "@/hooks/use-auth";
 import { Header } from "@/components/layout/header";
 import { Sidebar } from "@/components/layout/sidebar";
 import { cn } from "@/lib/utils";
-function DashboardLayout({
-  children
-}) {
+function DashboardLayout() {
   const { direction, t } = useLanguage();
   const { isLoading, isAuthenticated } = useRequireAuth();
   const [collapsed, setCollapsed] = useState(false);
@@ -54,7 +60,7 @@ function DashboardLayout({
     tabIndex={-1}
     className="mx-auto w-full max-w-[1750px] min-w-0 p-3.5 outline-none sm:p-5 md:p-6"
   >
-        {children}
+        <Outlet />
       </main>
     </div>;
 }

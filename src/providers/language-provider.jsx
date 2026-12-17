@@ -1,4 +1,9 @@
-"use client";
+/**
+ * LanguageProvider & useLanguage
+ * ------------------------------
+ * Keeps the HTML `lang` ("en" / "ar") and `dir` ("ltr" / "rtl") attributes in sync
+ * whenever the user toggles language, and exposes `t(english, arabic)` to components.
+ */
 import { useEffect } from "react";
 import { useLanguageStore } from "@/stores/language-store";
 function LanguageProvider({ children }) {

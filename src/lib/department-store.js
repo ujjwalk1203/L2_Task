@@ -8,7 +8,7 @@
  */
 import fs from "node:fs/promises";
 import path from "node:path";
-import { listEmployees, updateEmployee } from "./employee-store";
+import { listEmployees, updateEmployee } from "./employee-store.js";
 
 const UPLOAD_ROOT = path.join(process.cwd(), ".local-uploads");
 const INDEX_FILE = path.join(UPLOAD_ROOT, "departments-index.json");

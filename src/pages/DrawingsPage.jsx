@@ -1,4 +1,11 @@
-"use client";
+/**
+ * DrawingsPage Component
+ * ----------------------
+ * Main Files & Drawings Manager (`/dashboard` and `/dashboard/drawings`).
+ * - Lets users upload `.dwg`, `.aprx`, `.dxf`, `.pdf`, Word, Excel, and other files.
+ * - Lists uploaded items with expandable layer/contents view, search, visibility toggle,
+ *   download button, and delete button.
+ */
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -28,6 +35,7 @@ import {
   CardHeader,
   CardTitle
 } from "@/components/ui/card";
+// Convert raw byte counts into readable B / KB / MB text
 function formatBytes(bytes) {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
@@ -36,18 +44,23 @@ function formatBytes(bytes) {
 function DrawingsPage() {
   const { t } = useLanguage();
   const queryClient = useQueryClient();
+  // Tracks which uploaded file rows are expanded to show layers/contents
   const [expanded, setExpanded] = useState({});
+  // Tracks the layer filter search text for each expanded file
   const [layerSearch, setLayerSearch] = useState({});
+  // Fetch all uploaded drawings/files from the Express API
   const { data: drawings = [], isLoading } = useQuery({
     queryKey: ["drawings"],
     queryFn: async () => (await apiClient.get(API_ENDPOINTS.DRAWINGS)).data
   });
+  // Delete a file on the server and refresh the uploaded list
   const deleteDrawing = useMutation({
     mutationFn: (id) => apiClient.delete(`${API_ENDPOINTS.DRAWINGS}/${encodeURIComponent(id)}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["drawings"] });
     }
   });
+  // Toggle visibility of a file or one of its extracted sub-layers
   const patchDrawing = useMutation({
     mutationFn: (payload) => apiClient.patch(
       `${API_ENDPOINTS.DRAWINGS}/${encodeURIComponent(payload.id)}`,
@@ -64,15 +77,15 @@ function DrawingsPage() {
             <FolderKanban className="h-5 w-5 text-brand" />
             <h1>
               {t(
-    "CAD & ArcGIS Pro Drawings (.dwg / .aprx)",
-    "\u0645\u062E\u0637\u0637\u0627\u062A CAD \u0648 ArcGIS Pro (.dwg / .aprx)"
+    "Files & Drawings (.dwg / .aprx / .pdf / .doc / .xlsx)",
+    "\u0627\u0644\u0645\u0644\u0641\u0627\u062A \u0648\u0627\u0644\u0645\u062E\u0637\u0637\u0627\u062A"
   )}
             </h1>
           </div>
           <p className="mt-1 text-sm text-muted">
             {t(
-    "Upload and manage .dwg, .aprx, and .dxf files.",
-    "\u0642\u0645 \u0628\u0631\u0641\u0639 \u0648\u0625\u062F\u0627\u0631\u0629 \u0645\u0644\u0641\u0627\u062A .dwg \u0648 .aprx \u0648 .dxf."
+    "Upload and manage .dwg, .aprx, .dxf, .pdf, Word, Excel, and project files.",
+    "\u0642\u0645 \u0628\u0631\u0641\u0639 \u0648\u0625\u062F\u0627\u0631\u0629 \u0645\u0644\u0641\u0627\u062A .dwg \u0648 .aprx \u0648 PDF \u0648 Word \u0648 Excel."
   )}
           </p>
         </div>
@@ -80,9 +93,9 @@ function DrawingsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Upload Drawing File</CardTitle>
+          <CardTitle>Upload File or Drawing</CardTitle>
           <CardDescription>
-            Select an AutoCAD (.dwg, .dxf) or ArcGIS Pro (.aprx) file to view its layers.
+            Select any CAD (.dwg, .dxf), ArcGIS Pro (.aprx), PDF, Word (.doc/.docx), Excel (.xls/.xlsx), or project file.
           </CardDescription>
         </CardHeader>
         <CardContent>

@@ -1,7 +1,11 @@
-"use client";
+/**
+ * LoginPage Component
+ * -------------------
+ * Sign-in screen (`/login`) with React Hook Form + Zod validation,
+ * password visibility toggle, "Remember me" checkbox, and links to Sign Up / Forgot Password.
+ */
 import { Suspense, useState } from "react";
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -28,12 +32,16 @@ import {
   CardTitle
 } from "@/components/ui/card";
 function LoginFormCard() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
+  const navigate = useNavigate();
+  // Read optional "?next=" query parameter so we return the user to the page they tried to open
+  const [searchParams] = useSearchParams();
   const nextUrl = searchParams?.get("next") || ROUTES.DASHBOARD;
   const { t } = useLanguage();
+  // Pull login action and auth error state from the global auth store
   const { login, isLoading, error, clearError } = useAuthStore();
+  // Toggle between hidden dots and visible password text
   const [showPassword, setShowPassword] = useState(false);
+  // Set up React Hook Form with Zod validation rules from loginSchema
   const {
     register,
     handleSubmit,
@@ -47,11 +55,12 @@ function LoginFormCard() {
       rememberMe: false
     }
   });
+  // Submit credentials to POST /api/v1/auth/login and redirect on success
   const onSubmit = async (values) => {
     clearError();
     const ok = await login(values.email, values.password, values.rememberMe);
     if (ok) {
-      router.replace(nextUrl.startsWith("/") ? nextUrl : ROUTES.DASHBOARD);
+      navigate(nextUrl.startsWith("/") ? nextUrl : ROUTES.DASHBOARD, { replace: true });
     }
   };
   return <Card className="w-full max-w-[420px] overflow-hidden border-line shadow-lg">
@@ -115,7 +124,7 @@ function LoginFormCard() {
             <div className="flex items-center justify-between gap-2">
               <Label htmlFor="password">{t("Password", "\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631")}</Label>
               <Link
-    href={ROUTES.FORGOT_PASSWORD}
+    to={ROUTES.FORGOT_PASSWORD}
     className="text-xs font-medium text-brand hover:underline"
   >
                 {t("Forgot password?", "\u0646\u0633\u064A\u062A \u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631\u061F")}
@@ -215,7 +224,7 @@ function LoginFormCard() {
       <CardFooter className="flex flex-col gap-1 border-t border-line bg-input-bg/60 py-3 text-center text-xs text-muted">
         <div>
           {t("New user?", "\u0645\u0633\u062A\u062E\u062F\u0645 \u062C\u062F\u064A\u062F\u061F")}{" "}
-          <Link href={ROUTES.SIGNUP} className="font-semibold text-brand hover:underline">
+          <Link to={ROUTES.SIGNUP} className="font-semibold text-brand hover:underline">
             {t("Create a user account", "\u0625\u0646\u0634\u0627\u0621 \u062D\u0633\u0627\u0628 \u0645\u0633\u062A\u062E\u062F\u0645")}
           </Link>
         </div>

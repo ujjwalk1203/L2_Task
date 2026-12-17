@@ -1,10 +1,15 @@
-"use client";
+/**
+ * AuthLayout Component
+ * --------------------
+ * Centered shell shared by Login, Sign Up, and Forgot Password pages.
+ * Renders the top utility bar (DMS logo + EN/AR toggle), the active auth page (`<Outlet />`),
+ * and the CRA compliance footer.
+ */
+import { Outlet } from "react-router-dom";
 import { Globe, ShieldCheck } from "lucide-react";
 import { useLanguage } from "@/providers/language-provider";
 import { Button } from "@/components/ui/button";
-function AuthLayout({
-  children
-}) {
+function AuthLayout() {
   const { language, toggle, t } = useLanguage();
   return <div className="relative flex min-h-screen flex-col justify-between bg-canvas">
       <div
@@ -51,7 +56,7 @@ function AuthLayout({
       </header>
 
       <main className="relative z-10 flex flex-1 items-center justify-center p-4 py-8 sm:p-6">
-        {children}
+        <Outlet />
       </main>
 
       <footer className="relative z-10 border-t border-line bg-surface/80 px-4 py-3 text-xs text-muted sm:px-8">

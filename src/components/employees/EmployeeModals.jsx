@@ -1,4 +1,11 @@
-"use client";
+/**
+ * Employee Modals & Avatar
+ * ------------------------
+ * Contains reusable components for Employee Management:
+ * 1. `EmployeeAvatar`: Shows an employee's profile photo or initials badge.
+ * 2. `EmployeeDetailModal`: Read-only popup showing full employee details.
+ * 3. `EmployeeFormModal`: Popup form for adding or editing an employee (with photo upload).
+ */
 import { useRef } from "react";
 import {
   AlertCircle,
@@ -35,6 +42,7 @@ function EmployeeAvatar({
   size = "md"
 }) {
   const sizeClass = size === "lg" ? "h-20 w-20 text-xl" : size === "sm" ? "h-8 w-8 text-xs" : "h-10 w-10 text-xs";
+  // Show uploaded profile photo if it exists, otherwise show colored initials
   if (employee.photoUrl) {
     return <img
       src={employee.photoUrl}
@@ -42,6 +50,7 @@ function EmployeeAvatar({
       className={`${sizeClass} shrink-0 rounded-full border border-line object-cover`}
     />;
   }
+  // Build 2-letter initials from first and last name
   const initials = `${employee.firstName.charAt(0)}${employee.lastName.charAt(0)}`.toUpperCase() || "EM";
   return <div
     className={`${sizeClass} grid shrink-0 place-items-center rounded-full bg-brand-tint font-bold text-brand`}
@@ -55,6 +64,7 @@ function EmployeeDetailModal({
   onEdit
 }) {
   const { t } = useLanguage();
+  // Key-value rows displayed inside the employee details popup
   const details = [
     { icon: Building2, label: t("Department", "\u0627\u0644\u0642\u0633\u0645"), value: employee.department },
     { icon: Calendar, label: t("Join Date", "\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0627\u0646\u0636\u0645\u0627\u0645"), value: employee.joinDate, ltr: true },

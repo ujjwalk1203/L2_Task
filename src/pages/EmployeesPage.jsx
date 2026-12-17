@@ -1,4 +1,11 @@
-"use client";
+/**
+ * EmployeesPage Component
+ * -----------------------
+ * Employee Directory & Management (`/dashboard/employees`).
+ * - Displays summary KPIs (Total Employees, Active Staff, Departments).
+ * - Provides real-time search and department filtering.
+ * - Shows a responsive mobile card list and desktop table with View, Photo Upload, Edit, and Delete actions.
+ */
 import { useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -40,30 +47,47 @@ const EMPTY_FORM = {
 function EmployeesPage() {
   const { t } = useLanguage();
   const queryClient = useQueryClient();
+  // Hidden file input used when clicking the quick camera icon on an employee row
   const quickPhotoInputRef = useRef(null);
+  // Search box text for filtering employees
   const [search, setSearch] = useState("");
+  // Selected department filter ("ALL" shows every department)
   const [departmentFilter, setDepartmentFilter] = useState("ALL");
+  // Employee currently open in the read-only detail modal
   const [viewingEmployee, setViewingEmployee] = useState(null);
+  // Employee currently being edited (null when adding a new employee)
   const [editingEmployee, setEditingEmployee] = useState(null);
+  // Controls whether the Add/Edit Employee modal is open
   const [formOpen, setFormOpen] = useState(false);
+  // Controlled form state for the Add/Edit Employee modal
   const [form, setForm] = useState(EMPTY_FORM);
+  // Optional profile photo file waiting to be uploaded after saving the employee
   const [pendingPhotoFile, setPendingPhotoFile] = useState(null);
+  // Local object URL or existing photo URL shown in the modal preview
   const [pendingPhotoPreview, setPendingPhotoPreview] = useState(null);
+  // Employee ID targeted by the quick-upload camera button
   const [photoTargetId, setPhotoTargetId] = useState(null);
+  // Validation or server error shown inside the Add/Edit modal
   const [formError, setFormError] = useState(null);
+  // Employee awaiting delete confirmation in the delete dialog
   const [deleteConfirm, setDeleteConfirm] = useState(null);
+
+  // Fetch all employees from the backend
   const { data: employees = [], isLoading } = useQuery({
     queryKey: ["employees"],
     queryFn: async () => (await apiClient.get(API_ENDPOINTS.EMPLOYEES)).data
   });
+  // Fetch live departments so the dropdown stays in sync with Module 2
   const { data: departmentsList = [] } = useQuery({
     queryKey: ["departments"],
     queryFn: async () => (await apiClient.get(API_ENDPOINTS.DEPARTMENTS)).data
   });
+  // Build the department name list for the filter and form dropdowns
   const departmentNames = useMemo(() => {
     const names = departmentsList.map((d) => d.name);
     return names.length > 0 ? names : [...EMPLOYEE_DEPARTMENTS];
   }, [departmentsList]);
+  // Filter employees by selected department and search query
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return employees.filter((e) => {
@@ -72,8 +96,11 @@ function EmployeesPage() {
       return `${e.firstName} ${e.lastName} ${e.id} ${e.email} ${e.jobTitle} ${e.department}`.toLowerCase().includes(q);
     });
   }, [employees, search, departmentFilter]);
+  // Count active staff and unique departments for the summary KPI cards
   const activeCount = employees.filter((e) => e.status === "Active").length;
   const deptCount = new Set(employees.map((e) => e.department)).size;
+
+  // Create or update an employee, then upload their photo if one was selected
   const saveEmployeeMutation = useMutation({
     mutationFn: async () => {
       let saved = editingEmployee ? (await apiClient.patch(
@@ -91,6 +118,7 @@ function EmployeesPage() {
       return saved;
     },
     onSuccess: (saved) => {
+      // Refresh both employee list and department headcounts
       queryClient.invalidateQueries({ queryKey: ["employees"] });
       queryClient.invalidateQueries({ queryKey: ["departments"] });
       if (viewingEmployee?.id === saved.id) setViewingEmployee(saved);
@@ -102,6 +130,7 @@ function EmployeesPage() {
       );
     }
   });
+  // Upload a profile photo directly from the table/card quick camera button
   const uploadQuickPhotoMutation = useMutation({
     mutationFn: async ({ id, file }) => {
       const fd = new FormData();
@@ -116,6 +145,7 @@ function EmployeesPage() {
       if (viewingEmployee?.id === updated.id) setViewingEmployee(updated);
     }
   });
+  // Delete an employee and refresh both employees and department headcounts
   const deleteMutation = useMutation({
     mutationFn: (id) => apiClient.delete(`${API_ENDPOINTS.EMPLOYEES}/${encodeURIComponent(id)}`),
     onSuccess: (_data, id) => {
@@ -125,6 +155,7 @@ function EmployeesPage() {
       setDeleteConfirm(null);
     }
   });
+  // Reset form state and open modal in "Add Employee" mode
   const openAddModal = () => {
     setEditingEmployee(null);
     setForm(EMPTY_FORM);
@@ -133,6 +164,7 @@ function EmployeesPage() {
     setFormError(null);
     setFormOpen(true);
   };
+  // Pre-fill form state with the selected employee and open modal in "Edit" mode
   const openEditModal = (emp) => {
     setEditingEmployee(emp);
     setForm({
@@ -151,6 +183,7 @@ function EmployeesPage() {
     setFormError(null);
     setFormOpen(true);
   };
+  // Close the Add/Edit modal and clear temporary photo/error state
   const closeFormModal = () => {
     setFormOpen(false);
     setEditingEmployee(null);

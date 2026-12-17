@@ -29,13 +29,26 @@ const PALETTE = [
 ];
 const UPLOAD_ROOT = path.join(process.cwd(), ".local-uploads", "drawings");
 const INDEX_FILE = path.join(process.cwd(), ".local-uploads", "drawings-index.json");
-// Only allow AutoCAD (.dwg, .dxf) and ArcGIS Pro (.aprx) files
+const BLOCKED_EXECUTABLE_EXTS = new Set([
+  ".exe",
+  ".bat",
+  ".cmd",
+  ".ps1",
+  ".msi",
+  ".sh",
+  ".vbs",
+  ".com",
+  ".scr",
+]);
+
+// Allow CAD/GIS (.dwg, .aprx, .dxf, .shp, .zip), PDF, Word, Excel, images, and general documents
+// while blocking dangerous executable file types.
 function getAllowedExtension(fileName) {
   const ext = path.extname(fileName || "").toLowerCase();
-  if (ext === ".dwg" || ext === ".aprx" || ext === ".dxf") {
-    return ext;
+  if (!ext || BLOCKED_EXECUTABLE_EXTS.has(ext)) {
+    return null;
   }
-  return null;
+  return ext;
 }
 // Read the list of files inside an .aprx ZIP archive without external libraries
 function readZipCentralDirectory(buf) {
@@ -343,7 +356,7 @@ function inspectDrawingBuffer(fileName, buffer, uploadedBy, notes) {
         }
       ];
     }
-  } else {
+  } else if (ext === ".dxf") {
     format = "DXF";
     formatVersion = "AutoCAD DXF Exchange";
     subLayers = [
@@ -363,6 +376,35 @@ function inspectDrawingBuffer(fileName, buffer, uploadedBy, notes) {
         color,
         visible: true
       }
+    ];
+  } else {
+    const extUpper = ext.replace(".", "").toUpperCase();
+    const docLabels = {
+      ".pdf": ["PDF", "PDF Document (.pdf)"],
+      ".doc": ["DOC", "Microsoft Word Document (.doc)"],
+      ".docx": ["DOCX", "Microsoft Word Document (.docx)"],
+      ".xls": ["XLS", "Microsoft Excel Spreadsheet (.xls)"],
+      ".xlsx": ["XLSX", "Microsoft Excel Spreadsheet (.xlsx)"],
+      ".csv": ["CSV", "CSV Spreadsheet (.csv)"],
+      ".zip": ["ZIP", "Compressed Archive (.zip)"],
+      ".shp": ["SHP", "Esri Shapefile (.shp)"],
+      ".png": ["PNG", "PNG Image (.png)"],
+      ".jpg": ["JPG", "JPEG Image (.jpg)"],
+      ".jpeg": ["JPEG", "JPEG Image (.jpeg)"],
+      ".txt": ["TXT", "Text Document (.txt)"],
+    };
+    const [fmt, ver] = docLabels[ext] || [extUpper, `${extUpper} File (${ext})`];
+    format = fmt;
+    formatVersion = ver;
+    subLayers = [
+      {
+        id: `${id}-doc`,
+        name: `${fileName} — Attached File`,
+        geometryType: fmt,
+        featureCount: 1,
+        color,
+        visible: true,
+      },
     ];
   }
   return {

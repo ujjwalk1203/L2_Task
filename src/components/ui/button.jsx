@@ -1,3 +1,10 @@
+/**
+ * Button Component
+ * ----------------
+ * Reusable button used across all pages and modals.
+ * Supports visual styles (`variant`: default, secondary, outline, ghost, destructive, link)
+ * and sizes (`size`: default, sm, lg, icon) so every button stays consistent.
+ */
 import * as React from "react";
 import { cva } from "class-variance-authority";
 import { cn } from "@/lib/utils";

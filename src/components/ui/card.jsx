@@ -1,3 +1,10 @@
+/**
+ * Card Components
+ * ---------------
+ * White container boxes with a light border and rounded corners.
+ * Includes `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, and `CardFooter`
+ * to organize sections cleanly on every page.
+ */
 import * as React from "react";
 import { cn } from "@/lib/utils";
 const Card = React.forwardRef(({ className, ...props }, ref) => <div

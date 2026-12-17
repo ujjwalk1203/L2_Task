@@ -1,4 +1,10 @@
-"use client";
+/**
+ * Department Modals
+ * -----------------
+ * Contains two popup modals for Module 2 (Department Management):
+ * 1. `DepartmentFormModal`: Create or edit a department's name, code, head, location, and description.
+ * 2. `AssignEmployeesModal`: Search and select employees to assign them to a department.
+ */
 import { useState } from "react";
 import {
   AlertCircle,
@@ -157,14 +163,19 @@ function AssignEmployeesModal({
   isSaving,
   error
 }) {
+  // Translation helper for English / Arabic labels
   const { t } = useLanguage();
+  // Search text entered by the user to filter the employee list
   const [search, setSearch] = useState("");
+  // Array of employee IDs currently checked for assignment
   const [selectedIds, setSelectedIds] = useState([]);
+  // Filter employees by name, ID, current department, or job title
   const filtered = employees.filter((emp) => {
     if (!search.trim()) return true;
     const q = search.trim().toLowerCase();
     return `${emp.firstName} ${emp.lastName}`.toLowerCase().includes(q) || emp.id.toLowerCase().includes(q) || emp.department.toLowerCase().includes(q) || emp.jobTitle.toLowerCase().includes(q);
   });
+  // Add or remove an employee ID when its row checkbox is clicked
   const toggleId = (id) => {
     setSelectedIds(
       (prev) => prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]

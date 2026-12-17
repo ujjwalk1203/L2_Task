@@ -1,12 +1,17 @@
-"use client";
+/**
+ * UserMenu Component
+ * ------------------
+ * Displays the signed-in user's avatar initials, name, and organization in the header.
+ * Clicking opens a dropdown menu with role info, workspace link, and Sign Out button.
+ */
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, LogOut, User as UserIcon } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "@/stores/auth-store";
 import { useLanguage } from "@/providers/language-provider";
 import { ROUTES } from "@/lib/constants";
 function UserMenu() {
-  const router = useRouter();
+  const navigate = useNavigate();
   const { user, logout } = useAuthStore();
   const { t, language } = useLanguage();
   const [open, setOpen] = useState(false);
@@ -25,7 +30,7 @@ function UserMenu() {
   const handleLogout = async () => {
     setOpen(false);
     await logout();
-    router.replace(ROUTES.LOGIN);
+    navigate(ROUTES.LOGIN, { replace: true });
   };
   return <div ref={menuRef} className="relative border-s border-line ps-3">
       <button
@@ -71,7 +76,7 @@ function UserMenu() {
     role="menuitem"
     onClick={() => {
       setOpen(false);
-      router.push(ROUTES.DASHBOARD);
+      navigate(ROUTES.DASHBOARD);
     }}
     className="mt-1 flex w-full items-center gap-2 rounded-md px-3 py-2 text-xs font-medium text-ink hover:bg-surface-hover"
   >
