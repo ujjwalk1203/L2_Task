@@ -67,3 +67,5 @@ The trusted identity gateway authenticates users, strips all incoming X-DMS-* he
 
 As-built evidence currently references a document. File ingestion, CRA GIS synchronisation, email, and contractual review timers require further work. D-080-05 gives ten working days for duct review while the process diagram gives five.
 For staged integration, set VITE_LIVE_SERVICES to a comma-separated subset of inventory, audit and api while demo mode is enabled. The inventory group routes both network and reservation operations to the same backend. Fully connected mode routes every request to the backend.
+
+# L2_Task

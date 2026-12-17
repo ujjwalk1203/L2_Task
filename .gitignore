@@ -1,5 +1,7 @@
 node_modules/
 dist/
+.next/
 .env.local
 
 .npm-cache/
+.local-uploads/
