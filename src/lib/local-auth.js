@@ -8,9 +8,10 @@
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { getStorageRoot } from "./storage-root.js";
 
 const SESSION_COOKIE_NAME = "cra_dms_session";
-const USERS_FILE = path.join(process.cwd(), ".local-uploads", "users-index.json");
+const USERS_FILE = getStorageRoot("users-index.json");
 
 // Temporary in-memory map storing 6-digit password reset codes (valid for 15 minutes)
 const resetCodes = /* @__PURE__ */ new Map();

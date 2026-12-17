@@ -50,6 +50,9 @@ import {
 const app = express();
 const PORT = Number(process.env.API_PORT || 4174);
 
+// Trust Vercel / reverse-proxy headers for HTTPS cookies
+app.set("trust proxy", 1);
+
 // Parse JSON request bodies and cookies
 app.use(express.json({ limit: "2mb" }));
 app.use(cookieParser());
@@ -539,6 +542,11 @@ app.use((err, _req, res, _next) => {
   return res.status(status).json({ message });
 });
 
-app.listen(PORT, "127.0.0.1", () => {
-  console.log(`CRA DMS Express API running on http://127.0.0.1:${PORT}`);
-});
+// Start listening locally; on Vercel, `api/index.js` exports `app` as a serverless handler
+if (!process.env.VERCEL) {
+  app.listen(PORT, "127.0.0.1", () => {
+    console.log(`CRA DMS Express API running on http://127.0.0.1:${PORT}`);
+  });
+}
+
+export default app;

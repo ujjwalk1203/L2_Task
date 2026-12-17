@@ -6,10 +6,11 @@
  */
 import fs from "node:fs/promises";
 import path from "node:path";
+import { getStorageRoot } from "./storage-root.js";
 
-const UPLOAD_ROOT = path.join(process.cwd(), ".local-uploads");
-const PHOTO_DIR = path.join(UPLOAD_ROOT, "employee-photos");
-const INDEX_FILE = path.join(UPLOAD_ROOT, "employees-index.json");
+const UPLOAD_ROOT = getStorageRoot();
+const PHOTO_DIR = getStorageRoot("employee-photos");
+const INDEX_FILE = getStorageRoot("employees-index.json");
 
 // Default starter employees created automatically on first run
 const SEED_EMPLOYEES = [

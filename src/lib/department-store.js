@@ -7,11 +7,11 @@
  * - Automatically updates employee records if a department is renamed or deleted.
  */
 import fs from "node:fs/promises";
-import path from "node:path";
 import { listEmployees, updateEmployee } from "./employee-store.js";
+import { getStorageRoot } from "./storage-root.js";
 
-const UPLOAD_ROOT = path.join(process.cwd(), ".local-uploads");
-const INDEX_FILE = path.join(UPLOAD_ROOT, "departments-index.json");
+const UPLOAD_ROOT = getStorageRoot();
+const INDEX_FILE = getStorageRoot("departments-index.json");
 
 // Default departments created automatically the first time the app runs
 const SEED_DEPARTMENTS = [

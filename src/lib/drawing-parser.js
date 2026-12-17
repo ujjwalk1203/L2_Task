@@ -27,8 +27,9 @@ const PALETTE = [
   "#ec4899",
   "#06b6d4"
 ];
-const UPLOAD_ROOT = path.join(process.cwd(), ".local-uploads", "drawings");
-const INDEX_FILE = path.join(process.cwd(), ".local-uploads", "drawings-index.json");
+import { getStorageRoot } from "./storage-root.js";
+const UPLOAD_ROOT = getStorageRoot("drawings");
+const INDEX_FILE = getStorageRoot("drawings-index.json");
 const BLOCKED_EXECUTABLE_EXTS = new Set([
   ".exe",
   ".bat",
